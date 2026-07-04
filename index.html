@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🩺 BMI & Health Checker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { nunito: ['Nunito', 'sans-serif'] },
+                    colors: {
+                        pastelPink: '#FFB6C1',
+                        pastelBlue: '#87CEEB',
+                        pastelGreen: '#98FB98',
+                        pastelPurple: '#DDA0DD',
+                        pastelYellow: '#FFFACD'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+        .scale-icon { animation: bounce 2s ease-in-out infinite; }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .result-card { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .category-underweight { background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%); }
+        .category-normal { background: linear-gradient(135deg, #98FB98 0%, #90EE90 100%); }
+        .category-overweight { background: linear-gradient(135deg, #FFFACD 0%, #FFE4B5 100%); }
+        .category-obese { background: linear-gradient(135deg, #FFB6C1 0%, #FFA07A 100%); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pastelBlue via-white to-pastelPink min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-sm shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-center gap-3">
+                <span class="text-4xl scale-icon">⚖️</span>
+                <h1 class="text-2xl font-extrabold text-gray-800">BMI & Health Checker</h1>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        
+        <div class="grid md:grid-cols-2 gap-8">
+            
+            <!-- Input Form -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 border-2 border-pastelBlue/30">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <span>📝</span> Enter Your Details
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Height</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="height" placeholder="170" step="0.1" min="50" max="250"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-pastelBlue focus:outline-none transition">
+                            <span class="bg-gray-100 px-4 py-3 rounded-xl text-gray-600 font-semibold">cm</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Weight</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="weight" placeholder="65" step="0.1" min="20" max="300"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-pastelBlue focus:outline-none transition">
+                            <span class="bg-gray-100 px-4 py-3 rounded-xl text-gray-600 font-semibold">kg</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Age</label>
+                        <input type="number" id="age" placeholder="25" min="1" max="120"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-pastelBlue focus:outline-none transition">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-600 mb-2">Gender</label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="gender" value="male" checked class="w-5 h-5 accent-pastelBlue">
+                                <span>👨 Male</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="gender" value="female" class="w-5 h-5 accent-pastelPink">
+                                <span>👩 Female</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button onclick="calculateBMI()" 
+                        class="w-full bg-gradient-to-r from-pastelBlue to-blue-400 text-white font-bold py-3 px-6 rounded-xl hover:shadow-lg transition transform hover:scale-105">
+                        🩺 Calculate BMI
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="resultContainer" class="hidden">
+                <div class="result-card bg-white rounded-2xl shadow-lg p-6 border-2 border-pastelGreen/30">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <span>📊</span> Your Results
+                    </h2>
+                    
+                    <div id="bmiResult" class="text-center py-6 rounded-xl mb-4">
+                        <p class="text-sm text-gray-500 mb-1">Your BMI is</p>
+                        <p id="bmiValue" class="text-5xl font-extrabold mb-2">--</p>
+                        <p id="bmiCategory" class="text-lg font-bold px-4 py-1 rounded-full inline-block">--</p>
+                    </div>
+                    
+                    <div id="healthTip" class="bg-gray-50 rounded-xl p-4 mb-4">
+                        <p class="text-sm text-gray-600" id="tipText"></p>
+                    </div>
+                    
+                    <div class="bg-pastelYellow/30 rounded-xl p-4">
+                        <h3 class="font-bold text-gray-700 mb-2">💡 Healthy Tips:</h3>
+                        <ul id="tipsList" class="text-sm text-gray-600 space-y-1"></ul>
+                    </div>
+                </div>
+                
+                <button onclick="resetCalculator()" 
+                    class="w-full mt-4 bg-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-xl hover:bg-gray-300 transition">
+                    🔄 Calculate Again
+                </button>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="emptyState" class="bg-white rounded-2xl shadow-lg p-12 text-center border-2 border-dashed border-gray-300 flex flex-col justify-center">
+                <span class="text-6xl mb-4 scale-icon">🩺</span>
+                <h3 class="text-xl font-bold text-gray-400 mb-2">Enter your details</h3>
+                <p class="text-gray-400">Click calculate to see your BMI results</p>
+            </div>
+
+            <!-- BMI Scale Info -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 border-2 border-pastelPurple/30">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <span>📏</span> BMI Scale
+                </h2>
+                
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-blue-50">
+                        <span class="text-2xl">🩵</span>
+                        <div>
+                            <p class="font-bold text-gray-700">Underweight</p>
+                            <p class="text-sm text-gray-500">BMI less than 18.5</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-green-50">
+                        <span class="text-2xl">💚</span>
+                        <div>
+                            <p class="font-bold text-gray-700">Normal</p>
+                            <p class="text-sm text-gray-500">BMI 18.5 - 24.9</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-yellow-50">
+                        <span class="text-2xl">💛</span>
+                        <div>
+                            <p class="font-bold text-gray-700">Overweight</p>
+                            <p class="text-sm text-gray-500">BMI 25 - 29.9</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-red-50">
+                        <span class="text-2xl">❤️</span>
+                        <div>
+                            <p class="font-bold text-gray-700">Obese</p>
+                            <p class="text-sm text-gray-500">BMI 30 or greater</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 p-4 bg-red-50 rounded-xl border border-red-200">
+                    <p class="text-sm text-red-700">
+                        ⚠️ <strong>Disclaimer:</strong> BMI is a basic indicator and does not account for muscle mass, bone density, or overall body composition. Consult a healthcare provider for personalized advice.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/60 backdrop-blur-sm mt-12 py-6">
+        <div class="text-center text-gray-500 text-sm">
+            <p>🩺 BMI & Health Checker - Know your numbers! 💚</p>
+        </div>
+    </footer>
+
+    <script>
+        function calculateBMI() {
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            
+            if (!height || !weight || height <= 0 || weight <= 0) {
+                alert('Please enter valid height and weight values!');
+                return;
+            }
+            
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+            const bmiRounded = bmi.toFixed(1);
+            
+            let category = '';
+            let categoryClass = '';
+            let categoryText = '';
+            let tips = [];
+            
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                categoryText = '🩵 Underweight';
+                tips = [
+                    'Eat more frequent meals (5-6 small meals per day)',
+                    'Include protein-rich foods like eggs, nuts, and lean meat',
+                    'Add healthy fats like avocado and olive oil',
+                    'Consider smoothies with fruits and protein powder',
+                    'Consult a nutritionist if you struggle to gain weight'
+                ];
+            } else if (bmi < 25) {
+                category = 'Normal';
+                categoryText = '💚 Normal';
+                tips = [
+                    'Great job! Maintain your current lifestyle',
+                    'Eat a balanced diet with fruits and vegetables',
+                    'Exercise at least 30 minutes daily',
+                    'Stay hydrated (8 glasses of water per day)',
+                    'Get 7-8 hours of quality sleep'
+                ];
+            } else if (bmi < 30) {
+                category = 'Overweight';
+                categoryText = '💛 Overweight';
+                tips = [
+                    'Reduce portion sizes gradually',
+                    'Avoid sugary drinks and processed foods',
+                    'Increase physical activity (walk more, take stairs)',
+                    'Fill half your plate with vegetables',
+                    'Consider speaking with a healthcare provider'
+                ];
+            } else {
+                category = 'Obese';
+                categoryText = '❤️ Obese';
+                tips = [
+                    'Consult a doctor for personalized advice',
+                    'Start with small changes (swap soda for water)',
+                    'Aim for 150 minutes of moderate exercise weekly',
+                    'Keep a food diary to track eating habits',
+                    'Seek support from friends, family, or professionals'
+                ];
+            }
+            
+            document.getElementById('bmiValue').textContent = bmiRounded;
+            document.getElementById('bmiCategory').textContent = categoryText;
+            document.getElementById('tipText').textContent = getTip(category);
+            
+            const tipsList = document.getElementById('tipsList');
+            tipsList.innerHTML = tips.map(tip => `<li>• ${tip}</li>`).join('');
+            
+            document.getElementById('bmiResult').className = `text-center py-6 rounded-xl mb-4 category-${category.toLowerCase()}`;
+            
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('resultContainer').classList.remove('hidden');
+        }
+        
+        function getTip(category) {
+            const tips = {
+                'Underweight': 'Try to gain weight healthily with nutrient-rich foods. Being underweight can weaken your immune system.',
+                'Normal': 'Excellent! You are at a healthy weight. Keep up the good work with balanced nutrition and regular exercise.',
+                'Overweight': 'Consider making lifestyle changes to reach a healthier weight. Small steps can lead to big improvements!',
+                'Obese': 'Please consult a healthcare professional for guidance. They can help you create a safe and effective plan.'
+            };
+            return tips[category] || '';
+        }
+        
+        function resetCalculator() {
+            document.getElementById('height').value = '';
+            document.getElementById('weight').value = '';
+            document.getElementById('age').value = '';
+            document.getElementById('resultContainer').classList.add('hidden');
+            document.getElementById('emptyState').classList.remove('hidden');
+        }
+    </script>
+
+</body>
+</html>
