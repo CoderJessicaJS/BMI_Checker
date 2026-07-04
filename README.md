@@ -43,3 +43,5 @@ Example: 65kg / (1.70m)² = 22.5 BMI
 - Color-coded result cards
 - Category-specific health advice
 - Disclaimer about BMI limitations
+
+
